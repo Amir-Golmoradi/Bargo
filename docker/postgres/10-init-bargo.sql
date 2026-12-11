@@ -1,0 +1,12 @@
+\getenv bargo_password BARGO_DB_PASSWORD
+
+BEGIN;
+
+CREATE ROLE "bargo-user" LOGIN PASSWORD :'bargo_password';
+REVOKE ALL ON DATABASE bargo FROM PUBLIC;
+GRANT CONNECT ON DATABASE bargo TO "bargo-user";
+
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT USAGE, CREATE ON SCHEMA public TO "bargo-user";
+
+COMMIT;

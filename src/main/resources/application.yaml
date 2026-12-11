@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: Bargo
+  config:
+    import: "optional:file:./.env[.properties]"
+  datasource:
+    url: ${BARGO_DB_URL:jdbc:postgresql://127.0.0.1:5432/bargo}
+    username: ${BARGO_DB_USER:bargo-user}
+    password: ${BARGO_DB_PASSWORD}
+  sql:
+    init:
+      mode: never
+  flyway:
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    validate-migration-naming: true
+    baseline-on-migrate: false
+    clean-disabled: true
