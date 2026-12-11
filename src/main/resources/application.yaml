@@ -16,3 +16,9 @@ spring:
     validate-migration-naming: true
     baseline-on-migrate: false
     clean-disabled: true
+    default-schema: flyway
+    schemas:
+      - flyway
+      - users
+      - shipment
+    create-schemas: true
