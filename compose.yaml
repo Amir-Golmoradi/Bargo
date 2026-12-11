@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    pull_policy: never
+    environment:
+      POSTGRES_DB: bargo
+      POSTGRES_PASSWORD: ${BARGO_DB_ADMIN_PASSWORD:?Set BARGO_DB_ADMIN_PASSWORD in .env}
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_INITDB_ARGS: --auth-local=peer --auth-host=scram-sha-256
+      BARGO_DB_PASSWORD: ${BARGO_DB_PASSWORD:?Set BARGO_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/10-init-bargo.sql:/docker-entrypoint-initdb.d/10-init-bargo.sql:ro
+    labels:
+      # Spring manages Compose, while the datasource uses the application role.
+      org.springframework.boot.ignore: "true"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$BARGO_DB_PASSWORD" psql --no-password --host=127.0.0.1
+          --username=bargo-user --dbname=bargo --quiet --tuples-only --command='SELECT 1' > /dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  postgres-data:
